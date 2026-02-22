@@ -7,6 +7,7 @@ class Player(CircleShape):
 	def __init__(self, x, y):
 		super().__init__(x, y, PLAYER_RADIUS)
 		self.rotation = 0
+		self.shot_cd_timer = 0
 
 	def draw(self, screen):
 		pygame.draw.polygon(screen, "white", self.triangle(), LINE_WIDTH)
@@ -25,6 +26,7 @@ class Player(CircleShape):
 		self.rotation += PLAYER_TURN_SPEED * dt
 	
 	def update(self, dt):
+		self.shot_cd_timer = max(0, self.shot_cd_timer - dt)
 		keys = pygame.key.get_pressed()
 		if keys[pygame.K_a]:
 			self.rotate(-dt)
@@ -35,7 +37,7 @@ class Player(CircleShape):
 		if keys[pygame.K_s]:
 			self.move(-dt)
 		if keys[pygame.K_SPACE]:
-			self.shoot(dt)
+			self.shoot()
 
 	def move(self, dt):
 		unit_vector = pygame.Vector2(0, 1)
@@ -44,8 +46,10 @@ class Player(CircleShape):
 		self.position += rotated_with_speed_vector
 
 	def shoot(self):
-		self.position(Shot)
-		pygame.Vector2(0, 1)
-		pygame.rotate(self.position) = self.rotate() * PLAYER_SHOOT_SPEED
-
-
+		if self.shot_cd_timer > 0:
+			return
+		new_shot = Shot(self.position.x, self.position.y, SHOT_RADIUS)
+		direction = pygame.Vector2(0, 1)
+		direction = direction.rotate(self.rotation)
+		new_shot.velocity = direction * PLAYER_SHOOT_SPEED
+		self.shot_cd_timer = PLAYER_SHOOT_COOLDOWN_SECONDS

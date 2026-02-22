@@ -1,4 +1,5 @@
 from circleshape import *
+from constants import LINE_WIDTH
 
 class Shot(CircleShape):
     def __init__(self, x, y, radius):
